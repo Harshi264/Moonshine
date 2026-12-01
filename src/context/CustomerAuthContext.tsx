@@ -1,53 +1,63 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { CustomerUser } from '@/types';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { useQuery } from "@/hooks/useQuery";
+import { accountApi } from "@/lib/api/account";
+import { authApi } from "@/lib/api/auth";
+import { sessionStores } from "@/lib/api/session";
+import { useLocalStore } from "@/hooks/useLocalStore";
+import type { Customer, CustomerLoginResult, OtpChannel } from "@/types/api";
 
-interface CustomerAuthContextType {
-  customer: CustomerUser | null;
-  loginCustomer: (customerData: CustomerUser) => void;
-  logoutCustomer: () => void;
+export type AuthStatus = "loading" | "signedIn" | "signedOut";
+
+interface CustomerAuthValue {
+  customer: Customer | null;
+  status: AuthStatus;
+  verifyCode: (input: { channel: OtpChannel; identifier: string; code: string; name?: string }) => Promise<CustomerLoginResult>;
+  signOut: () => Promise<void>;
+  setCustomer: (customer: Customer) => void;
+  reloadProfile: () => void;
 }
 
-const CustomerAuthContext = createContext<CustomerAuthContextType | undefined>(undefined);
+const CustomerAuthContext = createContext<CustomerAuthValue | null>(null);
 
-export const CustomerAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [customer, setCustomer] = useState<CustomerUser | null>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
+export function CustomerAuthProvider({ children }: { children: ReactNode }) {
+  const session = useLocalStore(sessionStores.customer, null);
+  const profile = useQuery(session ? "customer-profile" : null, accountApi.profile);
+  const { setData, reload } = profile;
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('moonshine_customer');
-      if (saved) {
-        setCustomer(JSON.parse(saved));
-      }
-    } catch (e) {
-      console.error('Failed to parse saved customer session:', e);
-    }
-    setIsInitialized(true);
-  }, []);
-
-  const loginCustomer = (customerData: CustomerUser) => {
-    setCustomer(customerData);
-    localStorage.setItem('moonshine_customer', JSON.stringify(customerData));
-  };
-
-  const logoutCustomer = () => {
-    setCustomer(null);
-    localStorage.removeItem('moonshine_customer');
-  };
-
-  return (
-    <CustomerAuthContext.Provider value={{ customer, loginCustomer, logoutCustomer }}>
-      {children}
-    </CustomerAuthContext.Provider>
+  const verifyCode = useCallback<CustomerAuthValue["verifyCode"]>(
+    async (input) => {
+      const result = await authApi.verifyCode(input);
+      setData(() => result.customer);
+      return result;
+    },
+    [setData],
   );
-};
 
-export const useCustomerAuth = () => {
+  const signOut = useCallback(async () => {
+    setData(() => undefined);
+    await authApi.logout("customer");
+  }, [setData]);
+
+  const value = useMemo<CustomerAuthValue>(() => {
+    const customer = session ? (profile.data ?? null) : null;
+    const status: AuthStatus = !session ? "signedOut" : customer ? "signedIn" : profile.error ? "signedOut" : "loading";
+    return {
+      customer,
+      status,
+      verifyCode,
+      signOut,
+      setCustomer: (next) => setData(() => next),
+      reloadProfile: reload,
+    };
+  }, [session, profile.data, profile.error, verifyCode, signOut, setData, reload]);
+
+  return <CustomerAuthContext.Provider value={value}>{children}</CustomerAuthContext.Provider>;
+}
+
+export function useCustomerAuth(): CustomerAuthValue {
   const context = useContext(CustomerAuthContext);
-  if (!context) {
-    throw new Error('useCustomerAuth must be used within a CustomerAuthProvider');
-  }
+  if (!context) throw new Error("useCustomerAuth must be used inside <CustomerAuthProvider>");
   return context;
-};
+}

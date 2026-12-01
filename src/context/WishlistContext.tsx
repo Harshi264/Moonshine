@@ -1,64 +1,40 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { useLocalStore } from "@/hooks/useLocalStore";
+import { createLocalStore } from "@/lib/local-store";
 
-interface WishlistContextType {
-  wishlist: string[]; // array of product IDs
-  toggleWishlist: (productId: string) => void;
-  isInWishlist: (productId: string) => boolean;
-  wishlistCount: number;
+interface WishlistContextValue {
+  productIds: string[];
+  count: number;
+  has: (productId: string) => boolean;
+  toggle: (productId: string) => void;
+  remove: (productId: string) => void;
 }
 
-const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
+const wishlistStore = createLocalStore<string[]>("moonshine.wishlist", []);
+const EMPTY: string[] = [];
+const WishlistContext = createContext<WishlistContextValue | null>(null);
 
-export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [wishlist, setWishlist] = useState<string[]>([]);
-  const [isInitialized, setIsInitialized] = useState(false);
+export function WishlistProvider({ children }: { children: ReactNode }) {
+  const productIds = useLocalStore(wishlistStore, EMPTY);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('moonshine_wishlist');
-      if (saved) {
-        setWishlist(JSON.parse(saved));
-      }
-    } catch (e) {
-      console.error('Failed to parse saved wishlist:', e);
-    }
-    setIsInitialized(true);
-  }, []);
-
-  useEffect(() => {
-    if (isInitialized) {
-      localStorage.setItem('moonshine_wishlist', JSON.stringify(wishlist));
-    }
-  }, [wishlist, isInitialized]);
-
-  const toggleWishlist = (productId: string) => {
-    setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-  };
-
-  const isInWishlist = (productId: string) => wishlist.includes(productId);
-
-  return (
-    <WishlistContext.Provider
-      value={{
-        wishlist,
-        toggleWishlist,
-        isInWishlist,
-        wishlistCount: wishlist.length,
-      }}
-    >
-      {children}
-    </WishlistContext.Provider>
+  const value = useMemo<WishlistContextValue>(
+    () => ({
+      productIds,
+      count: productIds.length,
+      has: (id) => productIds.includes(id),
+      toggle: (id) => wishlistStore.set((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id])),
+      remove: (id) => wishlistStore.set((current) => current.filter((x) => x !== id)),
+    }),
+    [productIds],
   );
-};
 
-export const useWishlist = () => {
+  return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
+}
+
+export function useWishlist(): WishlistContextValue {
   const context = useContext(WishlistContext);
-  if (!context) {
-    throw new Error('useWishlist must be used within a WishlistProvider');
-  }
+  if (!context) throw new Error("useWishlist must be used inside <WishlistProvider>");
   return context;
-};
+}
