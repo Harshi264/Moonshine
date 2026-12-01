@@ -1,0 +1,69 @@
+"use client";
+
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import type { Category } from "@/types/api";
+import { FormSection } from "@/components/admin/FormSection";
+import type { FormErrors } from "@/lib/form-rules";
+import type { ProductFormValues, UpdateField } from "./productForm";
+
+interface ProductBasicsSectionProps {
+  values: ProductFormValues;
+  errors: FormErrors;
+  onChange: UpdateField;
+  categories: Category[] | undefined;
+  categoriesError: string | null;
+  isEditing: boolean;
+}
+
+export function ProductBasicsSection({ values, errors, onChange, categories, categoriesError, isEditing }: ProductBasicsSectionProps) {
+  return (
+    <FormSection id="basics" title="Basics" description="What the product is called and where it sits in the shop.">
+      <Input label="Name" value={values.name} onChange={(event) => onChange("name", event.target.value)} maxLength={200} error={errors.name} />
+      <Input
+        label="URL slug (optional)"
+        value={values.slug}
+        onChange={(event) => onChange("slug", event.target.value.toLowerCase())}
+        maxLength={120}
+        placeholder="lavender-soy-candle"
+        error={errors.slug}
+        hint={isEditing ? "Changing it breaks links people already saved." : "Leave empty to create one from the name."}
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Select
+          label="Category"
+          value={values.category}
+          onChange={(event) => onChange("category", event.target.value)}
+          error={errors.category ?? categoriesError}
+          disabled={!categories}
+        >
+          <option value="">{categories ? "Choose a category" : "Loading categories…"}</option>
+          {(categories ?? []).map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+              {category.isActive ? "" : " (hidden)"}
+            </option>
+          ))}
+        </Select>
+        <Input
+          label="Subcategory (optional)"
+          value={values.subcategory}
+          onChange={(event) => onChange("subcategory", event.target.value)}
+          maxLength={100}
+          placeholder="Festive hampers"
+          error={errors.subcategory}
+        />
+      </div>
+      <Textarea
+        label="Description"
+        value={values.description}
+        onChange={(event) => onChange("description", event.target.value)}
+        rows={5}
+        counterMax={5000}
+        error={errors.description}
+        placeholder="Hand-poured soy wax with lavender essential oil…"
+      />
+    </FormSection>
+  );
+}

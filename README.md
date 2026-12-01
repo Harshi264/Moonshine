@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Little Cozy Moonshine — Storefront & Studio Admin
 
-## Getting Started
+Next.js 16 (App Router, React 19, Tailwind v4) frontend for the Moonshine shop. All data comes from the NestJS API in `moonshine-backend`; this app has no server code or database of its own.
 
-First, run the development server:
+## Run it
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Purpose | Local value |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Backend base URL including `/api/v1` | `http://localhost:4000/api/v1` |
+| `NEXT_PUBLIC_APP_URL` | Public site URL for metadata and the sitemap | `http://localhost:3000` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Start the backend first (see `moonshine-backend/README.md`). Its CORS allow-list must include this site's origin.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Layout
 
-## Learn More
+```text
+src/
+  app/
+    (shop)/            storefront routes, wrapped in Navbar, Footer and the shop providers
+    admin/login/       admin sign-in
+    admin/(console)/   admin pages, wrapped in AdminShell + AdminGuard
+  components/
+    ui/                design-system primitives (Button, Card, Input, Modal, Table, ...)
+    shop/              storefront building blocks (Navbar, ProductCard, ProductGrid, ...)
+    admin/             console shell, guard, nav, PageHeader, StatCard
+  context/             toasts, store settings, cart, wishlist, customer and admin auth
+  hooks/               useQuery, dialog focus trap
+  lib/api/             typed API client: client.ts (fetch, envelope, token refresh) + shop, auth, account, admin
+  types/api.ts         request and response types matching the backend DTOs
+```
 
-To learn more about Next.js, take a look at the following resources:
+## How data flows
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Every call goes through `src/lib/api/*`. `client.ts` unwraps the `{ success, data, meta }` envelope, throws `ApiError` with the backend's `code` and `message`, attaches the right bearer token and refreshes it once when it expires.
+- Pages read data with `useQuery(key, loader)`, which returns `{ data, error, loading, reload, setData }`.
+- Sessions for customers and admins are kept apart in local storage (`moonshine.customer.session`, `moonshine.admin.session`). Cart and wishlist also live in local storage; prices and stock are always confirmed by the server quote at checkout.
+- Customers sign in with a one-time code sent to their email or phone. Admins sign in with email and password; the console hides sections their role can't use.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Design system
 
-## Deploy on Vercel
+Tokens and primitives follow HypeKyte (`hypekyte-business/DESIGN.md`): warm cream canvas, ink text, coral-pink primary, mint for success, Playfair Display headings and Inter body. Use the token classes from `src/app/globals.css` (`bg-surface`, `text-foreground-muted`, `bg-coral`, ...) and the primitives in `src/components/ui`. No raw hex values in components.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server on :3000 |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
