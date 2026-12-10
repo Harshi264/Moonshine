@@ -15,6 +15,7 @@ export interface SortOption {
 }
 
 export const SORT_OPTIONS: SortOption[] = [
+  { value: "relevance", label: "Best match" },
   { value: "newest", label: "Newest first" },
   { value: "popular", label: "Most popular" },
   { value: "rating", label: "Top rated" },
@@ -32,8 +33,13 @@ export const SPECIAL_CATEGORIES = [
   { slug: "sale", label: "On sale" },
 ] as const;
 
-export function toSort(value: string | null): ProductSort {
-  return SORT_OPTIONS.find((option) => option.value === value)?.value ?? DEFAULT_SORT;
+/** Searches default to best match; browsing defaults to newest first. */
+export const defaultSort = (search: string): ProductSort => (search ? "relevance" : DEFAULT_SORT);
+
+export function toSort(value: string | null, search = ""): ProductSort {
+  const found = SORT_OPTIONS.find((option) => option.value === value)?.value;
+  if (!found || (found === "relevance" && !search)) return defaultSort(search);
+  return found;
 }
 
 function toPrice(value: string | null): number | null {
@@ -48,10 +54,11 @@ function toPage(value: string | null): number {
 }
 
 export function parseFilters(params: Pick<URLSearchParams, "get">): CatalogueFilters {
+  const search = (params.get("search") ?? "").trim();
   return {
     category: params.get("category") ?? "",
-    search: (params.get("search") ?? "").trim(),
-    sort: toSort(params.get("sort")),
+    search,
+    sort: toSort(params.get("sort"), search),
     minPrice: toPrice(params.get("minPrice")),
     maxPrice: toPrice(params.get("maxPrice")),
     page: toPage(params.get("page")),
@@ -62,7 +69,7 @@ export function filtersToSearchString(filters: CatalogueFilters): string {
   const params = new URLSearchParams();
   if (filters.category) params.set("category", filters.category);
   if (filters.search) params.set("search", filters.search);
-  if (filters.sort !== DEFAULT_SORT) params.set("sort", filters.sort);
+  if (toSort(filters.sort, filters.search) !== defaultSort(filters.search)) params.set("sort", filters.sort);
   if (filters.minPrice !== null) params.set("minPrice", String(filters.minPrice));
   if (filters.maxPrice !== null) params.set("maxPrice", String(filters.maxPrice));
   if (filters.page > 1) params.set("page", String(filters.page));

@@ -9,6 +9,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { adminApi } from "@/lib/api/admin";
 import type { AdminProduct } from "@/types/api";
 import { SearchField } from "@/components/ui/search-field";
+import { categoryLabel } from "@/lib/format";
 
 const RESULT_LIMIT = 6;
 
@@ -24,7 +25,7 @@ function ProductSummary({ product }: { product: AdminProduct }) {
       <Img src={product.images[0]} alt="" className="size-10 shrink-0 rounded-md border border-border" sizes="40px" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-body-sm font-semibold text-foreground">{product.name}</span>
-        <span className="block truncate text-caption text-foreground-muted">{product.categoryName}</span>
+        <span className="block truncate text-caption text-foreground-muted">{categoryLabel(product)}</span>
       </span>
       <Price price={product.price} salePrice={product.salePrice} size="sm" />
     </span>

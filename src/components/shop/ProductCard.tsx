@@ -10,6 +10,7 @@ import { useToast } from "@/context/ToastContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { cn } from "@/lib/cn";
 import type { Product } from "@/types/api";
+import { categoryLabel } from "@/lib/format";
 
 const TAG = "inline-flex h-[22px] items-center rounded-full px-2.5 text-[11px] font-semibold shadow-card-soft";
 
@@ -52,7 +53,7 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1">
-          <p className="text-caption uppercase tracking-wide text-foreground-muted">{product.categoryName}</p>
+          <p className="text-caption uppercase tracking-wide text-foreground-muted">{categoryLabel(product)}</p>
           <Link href={href} className="line-clamp-2 font-display text-h3 text-foreground transition-colors hover:text-coral">
             {product.name}
           </Link>

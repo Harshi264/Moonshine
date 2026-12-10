@@ -18,3 +18,7 @@ export const whatsappLink = (number: string, message?: string): string => {
   const withCountry = digits.length === 10 ? `91${digits}` : digits;
   return `https://wa.me/${withCountry}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 };
+
+/** Every category a product sits in, as one label ("Candles · Gift Sets"). */
+export const categoryLabel = (product: { categoryName: string; categories?: { name: string }[] }): string =>
+  product.categories?.length ? product.categories.map((c) => c.name).join(" · ") : product.categoryName;
