@@ -45,8 +45,8 @@ export function CatalogueView() {
 
       <Card padding="sm" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_14rem_auto] lg:items-start">
         <SearchBox value={filters.search} onSearch={(search) => update({ search })} />
-        <Select label="Sort by" value={filters.sort} onChange={(event) => update({ sort: toSort(event.target.value) })}>
-          {SORT_OPTIONS.map((option) => (
+        <Select label="Sort by" value={filters.sort} onChange={(event) => update({ sort: toSort(event.target.value, filters.search) })}>
+          {SORT_OPTIONS.filter((option) => option.value !== "relevance" || filters.search).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

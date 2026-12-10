@@ -37,6 +37,12 @@ export interface Variant {
   sku: string | null;
 }
 
+export interface CategoryRef {
+  id: string;
+  slug: string;
+  name: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -44,6 +50,8 @@ export interface Product {
   category: string;
   categoryId: string;
   categoryName: string;
+  /** Every category the product belongs to; the primary one comes first. */
+  categories: CategoryRef[];
   subcategory: string | null;
   description: string;
   price: number;
@@ -88,7 +96,7 @@ export interface ProductDetail {
   ratingSummary: RatingSummary;
 }
 
-export type ProductSort = "newest" | "price-low" | "price-high" | "name-az" | "name-za" | "rating" | "popular";
+export type ProductSort = "relevance" | "newest" | "price-low" | "price-high" | "name-az" | "name-za" | "rating" | "popular";
 
 export interface ProductQuery extends PageQuery {
   category?: string;
@@ -120,7 +128,8 @@ export interface VariantInput {
 export interface ProductInput {
   name: string;
   slug?: string;
-  category: string;
+  /** Category ids; the first is the primary one. */
+  categories: string[];
   subcategory?: string;
   description?: string;
   price: number;

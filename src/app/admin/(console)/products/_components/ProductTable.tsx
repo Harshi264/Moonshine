@@ -9,7 +9,7 @@ import { Price } from "@/components/ui/price";
 import { ProductStatusBadge } from "@/components/ui/status-badge";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { cn } from "@/lib/cn";
-import { plural } from "@/lib/format";
+import { categoryLabel, plural } from "@/lib/format";
 import type { AdminProduct } from "@/types/api";
 
 const LOW_STOCK = 5;
@@ -82,7 +82,7 @@ export function ProductTable({ products, canEdit, busy, onDelete }: ProductTable
                   </div>
                 </div>
               </TD>
-              <TD className="text-foreground-muted">{product.categoryName}</TD>
+              <TD className="text-foreground-muted">{categoryLabel(product)}</TD>
               <TD>
                 <Price price={product.price} salePrice={product.salePrice} size="sm" />
               </TD>

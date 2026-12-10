@@ -10,9 +10,14 @@ export function ProductSummary({ product, ratingSummary }: { product: Product; r
   return (
     <div className="space-y-3">
       <p className="text-caption font-semibold uppercase tracking-[0.18em] text-coral">
-        <Link href={`/catalogue?category=${product.category}`} className={TEXT_LINK}>
-          {product.categoryName}
-        </Link>
+        {(product.categories?.length ? product.categories : [{ id: product.categoryId, slug: product.category, name: product.categoryName }]).map((category, i) => (
+          <span key={category.id}>
+            {i > 0 ? <span className="text-foreground-muted"> · </span> : null}
+            <Link href={`/catalogue?category=${category.slug}`} className={TEXT_LINK}>
+              {category.name}
+            </Link>
+          </span>
+        ))}
         {product.subcategory ? <span className="text-foreground-muted"> / {product.subcategory}</span> : null}
       </p>
       <h1 className="font-display text-h1 text-foreground sm:text-display">{product.name}</h1>

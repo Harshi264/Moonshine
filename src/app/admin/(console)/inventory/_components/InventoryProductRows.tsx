@@ -8,7 +8,7 @@ import { TBody, TD, TR } from "@/components/ui/table";
 import { useToast } from "@/context/ToastContext";
 import { adminApi } from "@/lib/api/admin";
 import { errorMessage } from "@/lib/api/errors";
-import { plural } from "@/lib/format";
+import { categoryLabel, plural } from "@/lib/format";
 import type { AdminProduct, StockInput as StockUpdate } from "@/types/api";
 import { StockBadge } from "./StockBadge";
 import { isStockValue, StockInput } from "./StockInput";
@@ -56,7 +56,7 @@ export function InventoryProductRows({ product, onSaved }: InventoryProductRowsP
             <div className="min-w-0">
               <p className="max-w-[280px] truncate font-semibold text-foreground">{product.name}</p>
               <p className="text-caption text-foreground-muted">
-                {product.categoryName}
+                {categoryLabel(product)}
                 {hasVariants ? ` · ${plural(product.variants.length, "variant")}` : ""}
               </p>
             </div>

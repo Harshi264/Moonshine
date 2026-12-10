@@ -9,7 +9,7 @@ export const FALLBACK_SETTINGS: StoreSettings = {
   businessName: "The Little Cozy Moonshine",
   tagline: "Handcrafted Candles & Artistic Resin Creations",
   email: "thelittlecozymoonshine@gmail.com",
-  phone: "8341790329",
+  phone: "6281973459",
   whatsapp: "8341790329",
   instagram: "https://www.instagram.com/thelittlecozymoonshine",
   currency: "INR",

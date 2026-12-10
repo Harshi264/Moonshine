@@ -37,7 +37,7 @@ export interface CustomizationRow {
 export interface ProductFormValues {
   name: string;
   slug: string;
-  category: string;
+  categories: string[];
   subcategory: string;
   description: string;
   price: string;
@@ -89,7 +89,7 @@ export function initialProductValues(product?: AdminProduct): ProductFormValues 
   return {
     name: product?.name ?? "",
     slug: product?.slug ?? "",
-    category: product?.categoryId ?? "",
+    categories: product ? (product.categories?.length ? product.categories.map((c) => c.id) : [product.categoryId]) : [],
     subcategory: product?.subcategory ?? "",
     description: product?.description ?? "",
     price: amountText(product?.price),
@@ -214,7 +214,7 @@ export function validateProduct(values: ProductFormValues): FormErrors {
   const name = values.name.trim();
   if (name.length < 2 || name.length > 200) errors.name = "Enter a name between 2 and 200 characters.";
   checkSlug(errors, values.slug, 120);
-  if (!values.category) errors.category = "Choose a category.";
+  if (!values.categories.length) errors.categories = "Choose at least one category.";
   checkMaxLength(errors, "subcategory", values.subcategory, 100, "The subcategory");
   checkMaxLength(errors, "description", values.description, 5000, "The description");
   const priceValid = checkPrice(errors, "price", values.price);
@@ -260,7 +260,7 @@ export function toProductInput(values: ProductFormValues): ProductInput {
   return {
     name: values.name.trim(),
     ...(slug ? { slug } : {}),
-    category: values.category,
+    categories: values.categories,
     subcategory: values.subcategory.trim(),
     description: values.description.trim(),
     price: Number(values.price),
