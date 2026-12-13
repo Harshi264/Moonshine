@@ -1,12 +1,10 @@
-import { Flame } from "lucide-react";
+import { BrandLogo } from "@/components/shop/BrandLogo";
 import { LinkButton } from "@/components/ui/link-button";
 
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-brand-wash px-4 text-center">
-      <span aria-hidden className="flex size-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow-coral">
-        <Flame className="size-8" />
-      </span>
+      <BrandLogo className="size-24 rounded-2xl" />
       <div className="space-y-2">
         <p className="text-caption font-semibold uppercase tracking-[0.18em] text-coral">Page not found</p>
         <h1 className="font-display text-h1 text-foreground sm:text-display">This candle has burned out</h1>
