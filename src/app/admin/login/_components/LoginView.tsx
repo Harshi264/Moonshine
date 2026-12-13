@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Flame } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/shop/BrandLogo";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/skeleton";
 import { useAdminAuth } from "@/context/AdminAuthContext";
@@ -28,9 +29,7 @@ export function LoginView() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-surface-tint/40 bg-brand-wash px-4 py-10">
       <Card padding="lg" className="animate-fade-up w-full max-w-sm space-y-6 shadow-panel">
         <div className="space-y-3 text-center">
-          <span aria-hidden className="mx-auto flex size-12 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-glow-coral">
-            <Flame className="size-6" />
-          </span>
+          <BrandLogo className="mx-auto size-16" priority />
           <div className="space-y-1">
             <h1 className="font-display text-h2 text-foreground">Sign in to the studio</h1>
             <p className="text-body-sm text-foreground-muted">Manage orders, products and messages for Moonshine.</p>

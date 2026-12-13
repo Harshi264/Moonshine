@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     siteName: "The Little Cozy Moonshine",
     locale: "en_IN",
     type: "website",
+    images: [{ url: "/logo.jpg", width: 512, height: 512, alt: "Moonshine" }],
   },
   robots: { index: true, follow: true },
 };

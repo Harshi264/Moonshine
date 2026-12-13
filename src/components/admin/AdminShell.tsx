@@ -3,9 +3,10 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ExternalLink, Flame, LogOut, Menu, X } from "lucide-react";
+import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { cn } from "@/lib/cn";
+import { BrandLogo } from "@/components/shop/BrandLogo";
 import { ADMIN_NAV } from "./nav";
 
 const ROLE_LABELS = { OWNER: "Owner", MANAGER: "Manager", STAFF: "Staff" } as const;
@@ -23,9 +24,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5 px-1 transition-opacity hover:opacity-80">
-      <span aria-hidden className="flex size-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-glow-coral">
-        <Flame className="size-[18px]" />
-      </span>
+      <BrandLogo className="size-9" />
       <span className="font-display text-h4 font-semibold text-foreground">
         Moonshine <span className="font-sans text-body font-normal text-foreground-muted">studio</span>
       </span>
